@@ -1,0 +1,6 @@
+{"repo":"Demo/Parser","number":1,"created_at":"2024-01-01T00:00:00Z","title":"read_csv UnicodeDecodeError","body":"Reading Japanese text fails","case":"earlier"}
+{"repo":"Demo/Parser","number":2,"created_at":"2024-01-02T00:00:00Z","title":"CSV export slow","body":"Writing Japanese text takes minutes","case":"hard_negative"}
+{"repo":"Demo/Parser","number":3,"created_at":"2024-01-03T00:00:00Z","title":"Add encoding selector","body":null,"case":"missing_body"}
+{"repo":"Demo/Parser","number":4,"created_at":"2024-01-04T00:00:00Z","title":"Parser patch","body":"Fix encoding","pull_request":{},"case":"pr"}
+{"repo":"Demo/Parser","number":5,"created_at":"2024-01-05T00:00:00Z","title":"CSV import fails on Japanese text","body":"UnicodeDecodeError in read_csv","case":"query","duplicate_of":1}
+{"repo":"Demo/Parser","number":6,"created_at":"2024-01-06T00:00:00Z","title":"CSV parser crash","body":"Fails reading Unicode","case":"future"}

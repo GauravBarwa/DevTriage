@@ -1,0 +1,92 @@
+[project]
+seed = 42
+data_dir = "data"
+artifact_dir = "artifacts"
+report_dir = "reports"
+offline = false
+paid_api_enabled = false
+
+[github]
+base_url = "https://api.github.com"
+timeout_seconds = 30
+max_retries = 4
+page_size = 100
+max_pages_per_repo = 100
+min_poll_seconds = 300
+read_only = true
+
+[data]
+dataset_id = "primordic/IssueDupesLite"
+dataset_revision = "902b5805afa93e8cb018bd3c860c0f3eba55029e"
+dataset_sha256 = "7c8f5a30011ebf45b348d0d8028e724e59cbdd525d27ee669456c844fa63bba4"
+train_fraction = 0.8
+validation_fraction = 0.1
+test_fraction = 0.1
+min_text_chars = 10
+max_body_chars = 24000
+
+[embedding]
+base_model = "sentence-transformers/all-MiniLM-L6-v2"
+revision = "" # resolve actual commit
+max_tokens = 256
+batch_size = 32
+normalize = true
+device = "cpu"
+
+[retrieval]
+lexical_k = 50
+dense_k = 50
+fusion_k = 60
+candidate_k = 20
+display_k = 5
+bm25_k1 = 1.5
+bm25_b = 0.75
+
+[reranker]
+base_model = "cross-encoder/ms-marco-MiniLM-L6-v2"
+revision = ""
+max_tokens = 256
+batch_size = 8
+device = "cpu"
+
+[training]
+learning_rate = 0.00002
+epochs = 2
+batch_size = 16
+weight_decay = 0.01
+warmup_ratio = 0.1
+seed = 42
+
+[decision]
+target_precision = 0.90
+min_validation_alerts = 20
+auto_action = false
+
+[rag]
+chunk_tokens = 400
+overlap_tokens = 60
+top_k = 3
+max_evidence_chars = 10000
+
+[llm]
+enabled = true
+provider = "ollama"
+model = "qwen3:4b-instruct"
+temperature = 0.0
+context_tokens = 4096
+max_output_tokens = 600
+timeout_seconds = 120
+schema_retries = 1
+
+[planner]
+mode = "deterministic"
+max_tool_calls = 4
+max_llm_calls = 2
+max_extra_searches = 1
+max_wall_seconds = 180
+human_review_required = true
+
+[budget]
+currency = "USD"
+max_total_spend = 5.0
+approved_spend = 0.0
