@@ -1,0 +1,86 @@
+# Local setup and data preparation
+
+From the project root on Ubuntu with Python 3.12 and uv, create the environment once.
+
+```bash
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+python -m ipykernel install --sys-prefix --name devtriage --display-name "Python (DevTriage)"
+uv pip check
+```
+
+With the environment installed, run these checks.
+
+```bash
+source .venv/bin/activate
+python -m src.cli doctor
+python -m src.cli data download
+pytest -q
+ruff check .
+```
+
+The doctor prints hardware, versions and safety settings. The download command checks an existing snapshot first. For a cache-only check use `python -m src.cli data download --offline`. With a separate copy of the pinned CSV, use `--source path/to/file.csv`. No token is needed. Override the default TOML with `--config` before the subcommand or set `DEVTRIAGE_CONFIG` in a local .env.
+
+Open [Notebook 01](../notebooks/01_data_exploration.ipynb) in VS Code or run `jupyter lab`. Choose Python (DevTriage). Sections 5 and 6 require the snapshots and review files described below. It checks the manifest, displays the raw schema and shows three redacted pairs.
+
+## Source and limits
+
+[Primordic IssueDupesLite](https://huggingface.co/datasets/primordic/IssueDupesLite/tree/902b5805afa93e8cb018bd3c860c0f3eba55029e) lists CC BY-SA 4.0. The [configuration](../configs/default.toml) pins the revision and CSV checksum. The downloader preserves all 13 fields as strings in `data/raw/issuedupes/<revision>/pairs.jsonl` with a sibling `manifest.json`. The observed 10,000 rows span 1,000 repository names. Keep raw files local. Duplicate links need review and dates determine which issue came first. Closing comments must stay out of search inputs.
+
+See [progress](../reports/PROGRESS.md), [environment](../reports/environment.json), [decisions](../reports/DECISIONS.md) and [costs](../reports/COST_LEDGER.md).
+
+## Day 2 · Clean and inspect the source
+
+From the activated environment, run the following offline commands after source acquisition.
+
+```bash
+python -m src.cli data preprocess
+python -m src.cli data audit --sample 30
+```
+
+The first command prints the verified package path and counts. The second checks local judgments under `data/audit/` or creates a pending template if absent. Each `source_row` is a zero-based index into the pinned raw file. The command preserves existing reviews. Notebook 01 sections 3 and 4 run the same functions and plot the results.
+
+[Data card](../reports/DATA_CARD.md) · [Source charts](../reports/figures/day2-source.png)
+
+The 9,930 retained edges are unsplit source labels. Only cleaned title and body are search inputs. Reserve replay repositories before allocating training and evaluation data.
+
+## Day 3 · Public issue histories
+
+[Replay settings](../configs/repositories.toml) reserve beartype/beartype for development and dremin/RetroBar for final evaluation. Both are excluded from the supervised split. Notebook 01 section 5 reads the pinned local files. Verify either history without network access.
+
+```bash
+python -m src.cli data fetch --replay dev --offline
+python -m src.cli data fetch --replay final --offline
+```
+
+To collect new snapshots after downloading IssueDupesLite, use the following commands. Repeating a live fetch creates a new timestamped folder. A fresh checkout must either restore the original private local snapshots or deliberately update each snapshot ID and manifest_sha256 in the TOML for a new experiment. Get the hash with `sha256sum <folder>/manifest.json`. New acquisitions can differ from these results.
+
+```bash
+python -m src.cli data fetch --replay dev --dry-run
+python -m src.cli data fetch --replay dev
+python -m src.cli data fetch --replay final
+```
+
+For a small standalone probe use `python -m src.cli data fetch --repo pandas-dev/pandas --max-pages 1`. Pages run oldest first. The cap counts mixed GitHub pages including pull requests. The client rejects private repositories, redirects and unsafe identifiers. A long rate-limit delay stops collection. Wait for reset before retrying.
+
+Under `data/raw/github/<owner>__<repo>/<snapshot>/`, issues.jsonl stores source fields, features.jsonl stores sanitized text with identity and timestamps, comments.jsonl holds annotation evidence, and manifest.json records coverage and checksums. Keep all four files local. The only search inputs are sanitized title and body.
+
+### Optional GitHub token
+
+Public reads work without credentials. For repeated collections, follow [GitHub's fine-grained token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). In Settings → Developer settings → Personal access tokens → Fine-grained tokens, choose Generate new token. Select your personal account, a short expiration and Public repositories (read-only). Leave additional permissions disabled. Generate and copy once. From the project root use `cp -n .env.example .env` and `chmod 600 .env`, then set GITHUB_TOKEN in that local file using your editor. Never share the value in chat, shell history or notebook cells. Existing environment variables take precedence.
+
+## Day 4 · Split the pairs and build the development replay
+
+From the activated environment with the pinned local snapshots, run these offline commands.
+
+```bash
+python -m src.cli data prepare --seed 42
+python -m src.cli benchmark build --config-id replay-v1
+```
+
+The first command prints the split package path under `data/processed/<source>/splits/<id>/`. Each group has a separate JSONL file. Only text_a and text_b are model inputs. Leave test_pairs.jsonl closed during development. The second command prepares or verifies `data/benchmark/replay-v1/dev/`. Notebook 01 section 6 displays aggregate counts, training chronology and ambiguous development examples.
+
+On a fresh machine, the separate review files under `data/audit/replay-v1/comments/` are also needed. Restore the original local evidence for an exact replay. For new evidence only, `python -m src.cli benchmark build --config-id replay-v1 --fetch-review-threads` requests missing public threads. Recheck the provisional judgments if evidence has changed. Keep existing artifacts immutable and version any revised benchmark separately.
+
+See [the review notes](../configs/replay-v1-dev.jsonl), [final sampling plan](../configs/replay-v1-final.toml) and [data card](../reports/DATA_CARD.md). No final query set has been labeled or scored.

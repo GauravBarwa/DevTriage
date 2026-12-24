@@ -1,0 +1,20 @@
+{"number":89,"target":56,"comment":1024855835,"judgement":"duplicate","reason":"Both concern class decoration of dataclasses and the member explicitly redirects to the integration issue."}
+{"number":93,"target":81,"comment":1025425249,"judgement":"related","reason":"The callable annotation warning is narrower than the general alias request. The link alone does not settle equivalence."}
+{"number":95,"target":81,"comment":1030715691,"judgement":"duplicate","reason":"The missing typing namespace matches the requested alias feature and the member explicitly marks it."}
+{"number":97,"target":71,"comment":1033153373,"judgement":"duplicate","reason":"The failing union syntax is the PEP 604 feature in the linked request."}
+{"number":168,"target":117,"comment":1250370244,"judgement":"duplicate","reason":"Both involve rejection of a generic base class order. The member attributes the failure to the earlier defect."}
+{"number":205,"target":198,"comment":1383378214,"judgement":"unknown","reason":"The maintainer qualifies the link and the two comparisons use different types."}
+{"number":246,"target":167,"comment":1608844435,"judgement":"related","reason":"Shallow checking affects both reports but the dictionary and set implementations may differ."}
+{"number":414,"target":364,"comment":2288024153,"judgement":"duplicate","reason":"Both cover generic forward references rejected by DOOR and the member confirms the link."}
+{"number":497,"target":261,"comment":2676322425,"judgement":"related","reason":"FreeBSD support is an umbrella request. A shared cause for this warning test is unclear."}
+{"number":498,"target":261,"comment":2676322537,"judgement":"related","reason":"The platform tracker does not establish the cause of this PEP 593 test failure."}
+{"number":163,"judgement":"no_known_duplicate","reason":"Searched DOOR and complexity. Earlier performance issue 58 measures decorator overhead. Member explains this distinct API question."}
+{"number":102,"judgement":"no_known_duplicate","reason":"Searched keyword-only defaults and mandatory parameters. Issue 78 concerns variadic arguments. This KeyError has its own fix."}
+{"number":270,"judgement":"related","reason":"ANSI handling in 178 and 201 overlaps with the proposed logging FAQ."}
+{"number":250,"judgement":"unknown","reason":"FastAPI integration overlaps with Pydantic and import-hook discussions. Scope uncertain."}
+{"number":236,"judgement":"unknown","reason":"Several TypeVar matches and a link to overload issue 54 require further review."}
+{"number":184,"judgement":"no_known_duplicate","reason":"Searched runtime-checkable protocols. Issues 109 and 117 concern caching and inheritance rather than an exception message for a missing decorator."}
+{"number":156,"judgement":"no_known_duplicate","reason":"Searched assertWarns and warning capture. Issue 30 is an import warning. The member attributes the module iteration failure to CPython."}
+{"number":455,"judgement":"unknown","reason":"Several earlier mapping and deep-check proposals need comparison before judging the optimization."}
+{"number":142,"judgement":"unknown","reason":"Traceback search and a thread reference to 140 leave uncertainty about earlier pytest output reports."}
+{"number":489,"judgement":"related","reason":"Issues 297 and 463 cover PEP 695 aliases. The reported interaction with postponed annotations on functions needs review."}

@@ -1,0 +1,18 @@
+# UTC intervals include the start and exclude the end. Both repositories are excluded from supervised splits.
+[dev]
+manifest_sha256 = "1cbb4af574f6cf9016736f1d6fff9aac6c342b6c41f360b6ab28fad456a4a84d"
+snapshot = "20261223T123529595709Z"
+repo = "beartype/beartype"
+start = 2020-01-01T00:00:00Z
+query_start = 2022-01-01T00:00:00Z
+end = 2025-03-01T00:00:00Z
+max_pages = 7
+
+[final]
+manifest_sha256 = "3f74e484625f662bf12091a67f20b277604f3e1923cbb57ac2b2d9c5e3e6f192"
+snapshot = "20261223T123540349926Z"
+repo = "dremin/RetroBar"
+start = 2020-01-01T00:00:00Z
+query_start = 2021-10-01T00:00:00Z
+end = 2024-11-01T00:00:00Z
+max_pages = 11

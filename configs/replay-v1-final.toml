@@ -1,0 +1,13 @@
+# Frozen sampling criteria. This file contains no examples or targets.
+role = "final"
+status = "blocked_pending_annotation"
+snapshot_manifest_sha256 = "3f74e484625f662bf12091a67f20b277604f3e1923cbb57ac2b2d9c5e3e6f192"
+seed = 42
+target_per_class = 100
+pilot_per_class = 30
+positive_pool = "All explicit same-repository maintainer duplicate links in the fixed window, including source-linked candidates"
+control_pool = "Remaining query-window IDs sorted numerically then shuffled once without replacement"
+review = "Review in fixed order using earlier corpus, maintainer threads and blinded candidate pools before model selection. Require human adjudication."
+inclusion = "Retain first 100 supported duplicates and first 100 reviewed no-known-duplicate cases. Record shortfalls and exclusions."
+exclude = "Self, future, tied or missing targets, ambiguous and related cases, missing text, or no eligible history"
+quality = "approximate_current_text"

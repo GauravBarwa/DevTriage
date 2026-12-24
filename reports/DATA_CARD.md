@@ -38,3 +38,47 @@ Title script counts overlap. Of 20,000 occurrences, 19,903 contain Latin letters
 Seed 42 selected 30 raw rows without replacement. The assistant read titles and body excerpts, recording reasons locally. Thirteen looked like duplicates, thirteen appeared related and four remained unknown. These are provisional judgments with source labels visible. No human adjudication has occurred. A timer report's generic title concealed a matching counter-reset symptom. Two order creation failures instead involved different operations and errors. The review leaves source labels unchanged.
 
 No negatives, splits, benchmark or model scores exist yet. Never infer negative labels from missing links or ambiguous reviews. Later work needs independently reviewed negatives, replay repository reservations, group and text-copy checks and coverage estimates. Public text may have appeared in pretrained models.
+
+## Day 3 · Public GitHub history, acquired 2026-12-23
+
+| Role | Public source | Pages | Mixed rows | PRs scanned | Issues in window | Query interval issues | Earlier targets present | Linked comments by affiliated accounts, counted by query |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Development | [beartype](https://github.com/beartype/beartype) | 5 | 500 | 63 | 386 | 325 | 10/10 | 10/10 |
+| Final reservation | [RetroBar](https://github.com/dremin/RetroBar) | 10 | 1,000 | 290 | 673 | 594 | 10/10 | 8/10 |
+
+The final fetched pages extend beyond the exclusive end dates. This accounts for 51 and 37 additional non-PR rows outside the windows. Both runs reached the cutoff without repeated issue IDs. Deleted or transferred issues may be absent and present-day text can include later edits. All snapshots are approximate.
+
+The evidence check looks for “duplicate” and the expected issue reference in one of the first 100 comments per selected query. Any author matched 10 development and 9 final queries. The affiliated subset requires GitHub OWNER, MEMBER or COLLABORATOR. Association and word matches do not prove endorsement. No adjudicated negatives or verified benchmark totals yet. Additional annotation is needed for the target sample sizes.
+
+## Day 4 · Repository-held-out splits
+
+| Partition | Repositories | Positive source pairs | Components |
+|---|---:|---:|---:|
+| Training | 798 | 7,928 | 7,325 |
+| Validation for model selection | 50 | 493 | 432 |
+| Validation for calibration | 50 | 498 | 466 |
+| Sealed pair test | 100 | 991 | 912 |
+| Total | 998 | 9,910 | 9,135 |
+
+Of 9,930 retained edges, 20 belong to the two replay repositories and were excluded. We found zero matching normalized full texts across source repositories and removed zero additional edges for copy overlap. Case folding and collapsing whitespace detect exact copies under that normalization. Near copies and prior exposure during foundation model pretraining remain possible. Source labels are unverified positives. No classifier negatives have been manufactured.
+
+Seed 42 shuffles sorted repository IDs. The 30 repositories inspected on Day 2 go to training first, preserving the shuffled order within groups. Each split file is hashed and read back to check repository, component, issue, pair and text separation. The replay corpora supply blocked text hashes. The pair test and RetroBar replay are distinct holdouts.
+
+![Training chronology](figures/day4-train.png)
+
+## Development replay v1
+
+The corpus includes all 386 collected beartype issues. Query timestamps define strict upper bounds. Candidates must be in the same repository, distinct and earlier. Only cleaned title and body form search text. Each query has 66–321 eligible candidates in this pilot. Treat all text as approximate because edits may postdate creation.
+
+The assistant inspected 10 source-linked cases and a seed-42 sample of 10 other query-window reports drawn without replacement from sorted issue numbers. Review used title and body excerpts, targeted searches over earlier history, labels, references and selected thread evidence. Ten additional first-page threads yielded 39 comments. This was a targeted review, with no blinded multi-model search or human adjudication. The small sample is for pipeline checks only.
+
+| Judgment | Count | Treatment |
+|---|---:|---|
+| Duplicate | 5 | Specific supported earlier target in qrels |
+| No known duplicate | 4 | Reviewed within bounded history, no positive qrel |
+| Related | 6 | Excluded from both classes |
+| Unknown | 5 | Excluded from both classes |
+
+A duplicate requires matching behavior and an explicit affiliated link. A qualified link or a shared umbrella tracker can be insufficient. No known duplicate means a search found no supported match within scope. Never infer this from missing labels or empty qrels. Missing, tied or future targets yield coverage exclusions. None of the five accepted links required exclusion.
+
+The local corpus and queries contain no judgment fields. Judgments store reasons, links and provisional status. Qrels contain query_id, target_id, relevance and provenance. The [final plan](../configs/replay-v1-final.toml) fixes sampling rules for the separate RetroBar holdout. It requires additional evidence and human review before final query and qrel sealing. No retrieval metrics, threshold decisions or final examples were used for selection.

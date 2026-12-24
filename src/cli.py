@@ -14,6 +14,8 @@ from pydantic import ValidationError
 
 from src.config import DATASET, Settings, fingerprint, load_config
 from src.dataset import audit, download_pairs, preprocess
+from src.github_client import Window
+from src.github_snapshot import fetch, replay_summary, reservations, verify
 
 
 def doctor(settings: Settings) -> dict:
@@ -49,8 +51,31 @@ def main() -> None:
     commands.add_parser("doctor", help="Check the local environment")
     data = commands.add_parser("data").add_subparsers(dest="action", required=True)
     data.add_parser("preprocess", help="Clean and group the verified offline snapshot")
+    split = data.add_parser(
+        "prepare", help="Create and verify grouped splits with pinned reservations"
+    )
+    split.add_argument("--seed", type=int)
+    benchmark = commands.add_parser("benchmark").add_subparsers(dest="task", required=True)
+    build = benchmark.add_parser("build", help="Build the development replay only")
+    build.add_argument(
+        "--fetch-review-threads",
+        action="store_true",
+        help="Fetch missing development review comments only",
+    )
+    build.add_argument("--config-id", choices=["replay-v1"], default="replay-v1")
     review = data.add_parser("audit", help="Create or check a local review file")
     review.add_argument("--sample", type=int, default=30)
+    collect = data.add_parser(
+        "fetch", help="Collect public GitHub issues or a reserved replay window"
+    )
+    mode = collect.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--repo")
+    mode.add_argument("--replay", choices=["dev", "final"])
+    collect.add_argument("--max-pages", type=int)
+    collect.add_argument("--dry-run", action="store_true")
+    collect.add_argument(
+        "--offline", action="store_true", help="Verify a pinned replay snapshot"
+    )
     get = data.add_parser("download", help="Verify or acquire the pinned issue pairs")
     get.add_argument("--dataset", choices=[DATASET], default=DATASET)
     get.add_argument("--source", type=Path, help="Use a local copy of the pinned CSV")
@@ -61,6 +86,50 @@ def main() -> None:
         settings = load_config(args.config)
         if args.command == "doctor":
             result = doctor(settings)
+        elif args.command == "benchmark":
+            from src.benchmark import build_dev, collect_review_threads
+
+            if args.fetch_review_threads:
+                collect_review_threads(settings)
+
+            folder = build_dev(settings)
+            manifest = json.loads((folder / "manifest.json").read_text())
+            result = {
+                "folder": str(folder),
+                "counts": manifest["counts"],
+                "excluded": manifest["excluded"],
+                "status": manifest["status"],
+            }
+        elif args.action == "prepare":
+            from src.splits import prepare
+
+            folder = prepare(settings, seed=args.seed)
+            split_info = json.loads((folder / "splits.json").read_text())
+            result = {
+                "folder": str(folder),
+                "counts": split_info["counts"],
+                "excluded": split_info["excluded"],
+            }
+        elif args.action == "fetch":
+            if args.replay and args.max_pages is not None:
+                parser.error("Reserved windows have fixed page budgets")
+            window = (
+                reservations()[args.replay]
+                if args.replay
+                else Window(
+                    repo=args.repo, max_pages=1 if args.max_pages is None else args.max_pages
+                )
+            )
+            result = window.model_dump(mode="json")
+            if window.max_pages > settings.github["max_pages_per_repo"]:
+                parser.error("Page budget exceeds configuration")
+            if args.offline:
+                if not args.replay or args.dry_run:
+                    parser.error("--offline requires --replay without --dry-run")
+                result = replay_summary(settings, args.replay)
+            elif not args.dry_run:
+                folder = fetch(settings, window, role=args.replay)
+                result.update(folder=str(folder), coverage=verify(folder)["coverage"])
         elif args.action == "preprocess":
             folder = preprocess(settings)
             result = {
