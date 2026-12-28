@@ -49,6 +49,12 @@ def main() -> None:
     parser.add_argument("--config", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="Check the local environment")
+    evaluation = commands.add_parser(
+        "eval", help="Evaluate lexical retrieval on the offline development pilot"
+    )
+    evaluation.add_argument("--benchmark", choices=["replay-v1"], required=True)
+    evaluation.add_argument("--split", choices=["dev"], required=True)
+    evaluation.add_argument("--variants", choices=["M0", "M1", "M0,M1"], required=True)
     data = commands.add_parser("data").add_subparsers(dest="action", required=True)
     data.add_parser("preprocess", help="Clean and group the verified offline snapshot")
     split = data.add_parser(
@@ -91,6 +97,21 @@ def main() -> None:
         settings = load_config(args.config)
         if args.command == "doctor":
             result = doctor(settings)
+        elif args.command == "eval":
+            from src.evaluation import evaluate_variant
+
+            paired = args.variants == "M0,M1"
+            reference = evaluate_variant(settings) if paired else None
+            folder = evaluate_variant(
+                settings,
+                "M1" if paired else args.variants,
+                split=args.split,
+                reference=reference,
+            )
+            result = {
+                "folder": str(folder),
+                "metrics": json.loads((folder / "metrics.json").read_text()),
+            }
         elif args.command == "benchmark" and args.task == "validate":
             from src.validation import validate_benchmark
 

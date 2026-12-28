@@ -101,3 +101,23 @@ The first two commands prepare missing artifacts. The final two are read-only. V
 A fresh download can change timestamps and content. For exact reproduction preserve the original raw IssueDupesLite manifest, both GitHub snapshots, development review threads and benchmark files locally. A checksum failure means stop and investigate. Restore the pinned inputs or deliberately version a new experiment. Never edit the pins to force a pass.
 
 The [bundle plan](../reports/TRAIN_BUNDLE_PLAN.json) lists inputs for later training. Construct a separate sanitized export only after training data review. Allow only train and val_select with their own reduced manifest. Keep calibration, test, replay files, full split manifests, review notes, raw snapshots and credentials local. The plan command neither creates an archive nor contacts a cloud service.
+
+## Week 2 · Day 1 · TF-IDF
+
+With the verified Week 1 artifacts, run from the project root in the activated environment.
+
+```bash
+python -m src.cli eval --benchmark replay-v1 --split dev --variants M0
+```
+
+The command validates the pinned inputs and prints metrics and a new local folder under `reports/runs/`. Each run contains a manifest, metrics, ID-only rankings with scores and timings, a chart, cost record and summary. The [daily notebook](../notebooks/week2/day1_tfidf.ipynb) uses the same evaluator, creates a separate run and walks through three examples. No token, model download or paid service is needed.
+
+## Week 2 · Day 2 · BM25
+
+Use the same environment and local snapshots as Day 1.
+
+```bash
+python -m src.cli eval --benchmark replay-v1 --split dev --variants M0,M1
+```
+
+The printed folder contains BM25 results, `comparison.md` and `comparison.png`. Its manifest identifies the fresh TF-IDF reference run. For BM25 alone use `--variants M1`. The [Day 2 notebook](../notebooks/week2/day2_bm25.ipynb) runs both methods independently of the Day 1 notebook. Only the development pilot is enabled.
