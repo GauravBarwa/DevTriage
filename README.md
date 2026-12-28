@@ -14,4 +14,8 @@ python -m src.cli doctor
 pytest -q
 ```
 
+## Data
+
+With the [pinned snapshots](docs/setup.md#day-5--verify-the-local-package) in place, run `python -m src.cli benchmark validate --benchmark replay-v1` to check the splits and development pilot offline.
+
 [Data setup](docs/setup.md) · [Exploration notebook](notebooks/01_data_exploration.ipynb) · [Data card](reports/DATA_CARD.md)

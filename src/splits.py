@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from src.config import Settings
 from src.dataset import preprocess, snapshot_path
-from src.github_snapshot import replay_summary, reservations
+from src.github_snapshot import reservations, verified_history
 from src.io_utils import read_jsonl, sha256_file, write_jsonl_atomic
 from src.preprocessing import digest, feature_text
 
@@ -113,8 +113,8 @@ def make_group_splits(
     }
 
 
-def prepare(settings: Settings, seed: int | None = None) -> Path:
-    source = preprocess(settings)
+def prepare(settings: Settings, seed: int | None = None, *, verify_only: bool = False) -> Path:
+    source = preprocess(settings, verify_only=verify_only)
     settings = settings.model_copy(deep=True)
     if seed is not None:
         settings.project.seed = seed
@@ -122,7 +122,7 @@ def prepare(settings: Settings, seed: int | None = None) -> Path:
     blocked = set()
     snapshots = {}
     for role in ("dev", "final"):
-        folder = Path(replay_summary(settings, role)["folder"])
+        folder, _ = verified_history(settings, role)
         snapshots[role] = sha256_file(folder / "manifest.json")
         blocked.update(
             copy_key(feature_text(i["title"], i["body"]))
@@ -143,8 +143,10 @@ def prepare(settings: Settings, seed: int | None = None) -> Path:
         "code": sha256_file(Path(__file__)),
     }
     dest = source / "splits" / digest(json.dumps(identity, sort_keys=True))[:20]
-    dest.parent.mkdir(exist_ok=True)
     if not dest.exists():
+        if verify_only:
+            raise FileNotFoundError("Missing split package. Run data prepare first.")
+        dest.parent.mkdir(exist_ok=True)
         with TemporaryDirectory(dir=dest.parent) as tmp:
             stage = Path(tmp)
             for name, rows in parts.items():
@@ -170,7 +172,8 @@ def prepare(settings: Settings, seed: int | None = None) -> Path:
     for filename in ["splits.json", *(f"{k}_pairs.jsonl" for k in PARTS)]:
         if sha256_file(dest / filename) != info["checksums"][filename]:
             raise ValueError("Split checksum mismatch")
-    validate_splits(
-        {k: list(read_jsonl(dest / f"{k}_pairs.jsonl")) for k in PARTS}, reserved, blocked
-    )
+    saved = {k: list(read_jsonl(dest / f"{k}_pairs.jsonl")) for k in PARTS}
+    validate_splits(saved, reserved, blocked)
+    if saved != parts:
+        raise ValueError("Split records differ from the seeded source assignments")
     return dest

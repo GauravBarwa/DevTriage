@@ -13,7 +13,7 @@ from src.config import Settings, fingerprint
 from src.io_utils import sha256_file, write_jsonl_atomic
 
 FIELDS = [
-    "name",
+    "name",  # name made from repo+owner
     "owner",
     "repo",
     "primary_issue_num",
@@ -110,7 +110,7 @@ def download_pairs(
     return info
 
 
-def preprocess(settings: Settings) -> Path:
+def preprocess(settings: Settings, *, verify_only: bool = False) -> Path:
     """Write one content-addressed package. No training split is assigned here."""
     from src.io_utils import read_jsonl
     from src.preprocessing import digest
@@ -148,6 +148,8 @@ def preprocess(settings: Settings) -> Path:
         ):
             raise ValueError("Processed package mismatch. Preserve it for investigation.")
         return root
+    if verify_only:
+        raise FileNotFoundError("Missing processed package. Run data prepare first.")
     rows = list(read_jsonl(snapshot_path(settings) / "pairs.jsonl"))
     if len(rows) != source["raw_rows"]:
         raise ValueError("Source row count mismatch")

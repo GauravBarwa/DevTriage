@@ -148,10 +148,10 @@ def evidence_counts(folder: Path, source: Path) -> dict:
     }
 
 
-def replay_summary(
+def verified_history(
     settings: Settings, role: str, path: Path = Path("configs/repositories.toml")
-) -> dict:
-    """Verify the local pinned snapshot without fetching new data or exposing final labels."""
+) -> tuple[Path, dict]:
+    """Verify file integrity without interpreting any adjudication comments."""
     window = reservations(path)[role]
     with path.open("rb") as stream:
         pin = tomllib.load(stream)[role]
@@ -168,6 +168,13 @@ def replay_summary(
     verify_snapshot(settings)
     if info["evidence_revision"] != settings.data.dataset_revision:
         raise ValueError("Evidence revision mismatch")
+    return folder, info
+
+
+def replay_summary(
+    settings: Settings, role: str, path: Path = Path("configs/repositories.toml")
+) -> dict:
+    folder, info = verified_history(settings, role, path)
     summary = {
         "folder": str(folder),
         "window": info["window"],

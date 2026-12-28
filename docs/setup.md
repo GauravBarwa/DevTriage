@@ -84,3 +84,20 @@ The first command prints the split package path under `data/processed/<source>/s
 On a fresh machine, the separate review files under `data/audit/replay-v1/comments/` are also needed. Restore the original local evidence for an exact replay. For new evidence only, `python -m src.cli benchmark build --config-id replay-v1 --fetch-review-threads` requests missing public threads. Recheck the provisional judgments if evidence has changed. Keep existing artifacts immutable and version any revised benchmark separately.
 
 See [the review notes](../configs/replay-v1-dev.jsonl), [final sampling plan](../configs/replay-v1-final.toml) and [data card](../reports/DATA_CARD.md). No final query set has been labeled or scored.
+
+## Day 5 · Verify the local package
+
+With the original snapshots, raw manifest and review files restored, run from the project root in the activated environment.
+
+```bash
+python -m src.cli data prepare --seed 42
+python -m src.cli benchmark build --config-id replay-v1
+python -m src.cli benchmark validate --benchmark replay-v1
+python -m src.cli data bundle-plan
+```
+
+The first two commands prepare missing artifacts. The final two are read-only. Validation returns JSON and exits successfully only if the local files match the [original checksums](../configs/replay-v1-checksums.json), seeded assignments, snapshot windows, reviewed links and eligible issue history. It checks the development pilot only. A successful result includes `integrity = passed` and `final = blocked_pending_annotation`. No token is required.
+
+A fresh download can change timestamps and content. For exact reproduction preserve the original raw IssueDupesLite manifest, both GitHub snapshots, development review threads and benchmark files locally. A checksum failure means stop and investigate. Restore the pinned inputs or deliberately version a new experiment. Never edit the pins to force a pass.
+
+The [bundle plan](../reports/TRAIN_BUNDLE_PLAN.json) lists inputs for later training. Construct a separate sanitized export only after training data review. Allow only train and val_select with their own reduced manifest. Keep calibration, test, replay files, full split manifests, review notes, raw snapshots and credentials local. The plan command neither creates an archive nor contacts a cloud service.

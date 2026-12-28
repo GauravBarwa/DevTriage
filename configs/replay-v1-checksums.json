@@ -1,0 +1,20 @@
+{
+  "dev": {
+    "corpus.jsonl": "29ee48db86f660a3d74cbceed2ffa8fef7109b2c7a35278f6de8947ee2a61ff2",
+    "judgements.jsonl": "99d0dfc06b4e952e08034d9fcbb910d8abbd848cb726304687a053f9eb3a2b14",
+    "qrels.jsonl": "7505a47a4d0c05aa486204b6a29281841e755b8d0bdb81eb2575a4fc2c2f7036",
+    "queries.jsonl": "134adfce55e2f2cf2866fd42c533914e0467ccca210808ed0db2aff34fbcf268"
+  },
+  "source": {
+    "issues.jsonl": "60ac4c3cb905281f113ad41be38a497f3c8dbfbeca8601bcd36bc9b76c725da3",
+    "pairs_positive.jsonl": "8815dff11c5b5028213d873b35ad4cbf62b13fd501657cdc9d9bb1b1c219d920",
+    "preprocessing_report.json": "5f9ad78e378b6c84916ff07b6b919503c091939ba5bd05a340c76e371fc60fa2"
+  },
+  "splits": {
+    "splits.json": "fc4dd0e23b99c5fd36813b31220729b36b0be19e8cc6af932d5da39e88d73ff9",
+    "test_pairs.jsonl": "7f094f1691000ac2b444009617c8c642705768ef38f05c5b9490a2658dec57e5",
+    "train_pairs.jsonl": "4783e00baef849e07868d6bb3bb15078e66a1ceb65e392b89ce196ee6b3620ff",
+    "val_calibrate_pairs.jsonl": "67a686981f8c62d3bf78d95ddc851bc72fba7ff29d49d26ba42ba8fcf5171956",
+    "val_select_pairs.jsonl": "c5b3624980fab04e15f258cbe780013d01ab5091283dab897beae84e4a46e0ee"
+  }
+}

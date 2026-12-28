@@ -1,4 +1,4 @@
-# IssueDupesLite · Day 2 draft
+# DevTriage data card · Week 1
 
 [Primordic IssueDupesLite](https://huggingface.co/datasets/primordic/IssueDupesLite/tree/902b5805afa93e8cb018bd3c860c0f3eba55029e) lists CC BY-SA 4.0. The local acquisition on 2026-12-22 used revision `902b5805afa93e8cb018bd3c860c0f3eba55029e`. Keep issue text and review files local. Check source terms before redistribution.
 
@@ -70,7 +70,7 @@ Seed 42 shuffles sorted repository IDs. The 30 repositories inspected on Day 2 g
 
 The corpus includes all 386 collected beartype issues. Query timestamps define strict upper bounds. Candidates must be in the same repository, distinct and earlier. Only cleaned title and body form search text. Each query has 66–321 eligible candidates in this pilot. Treat all text as approximate because edits may postdate creation.
 
-The assistant inspected 10 source-linked cases and a seed-42 sample of 10 other query-window reports drawn without replacement from sorted issue numbers. Review used title and body excerpts, targeted searches over earlier history, labels, references and selected thread evidence. Ten additional first-page threads yielded 39 comments. This was a targeted review, with no blinded multi-model search or human adjudication. The small sample is for pipeline checks only.
+The assistant inspected 10 source-linked cases and a seed-42 sample of 10 other query-window reports drawn without replacement from sorted issue numbers. Review used title and body excerpts, targeted searches over earlier history, labels, references and selected thread evidence. Ten additional first-page threads yielded 39 comments. The initial review used targeted searches. Blinded multi-model review remains pending. The small sample is for pipeline checks only.
 
 | Judgment | Count | Treatment |
 |---|---:|---|
@@ -82,3 +82,11 @@ The assistant inspected 10 source-linked cases and a seed-42 sample of 10 other 
 A duplicate requires matching behavior and an explicit affiliated link. A qualified link or a shared umbrella tracker can be insufficient. No known duplicate means a search found no supported match within scope. Never infer this from missing labels or empty qrels. Missing, tied or future targets yield coverage exclusions. None of the five accepted links required exclusion.
 
 The local corpus and queries contain no judgment fields. Judgments store reasons, links and provisional status. Qrels contain query_id, target_id, relevance and provenance. The [final plan](../configs/replay-v1-final.toml) fixes sampling rules for the separate RetroBar holdout. It requires additional evidence and human review before final query and qrel sealing. No retrieval metrics, threshold decisions or final examples were used for selection.
+
+## Week 1 verification · 2026-12-28
+
+The [offline validation result](WEEK1_VALIDATION.json) confirms the saved partitions and the development pilot match their pinned inputs. Recreating the packages after source changes produced the same 12 data, allocation and report file hashes across the processed source, split and replay folders. Manifest IDs may change with code or acquisition metadata.
+
+A human reviewer assessed the summary of [beartype #205](https://github.com/beartype/beartype/issues/205#issuecomment-1383378214) and [#198](https://github.com/beartype/beartype/issues/198) as unknown because the evidence was insufficient. The provisional review agreed. The case stays excluded. This was one review of an ambiguous development case. It does not validate the other judgments or establish an agreement rate.
+
+The engineering gate permits development-only baseline work. The final replay remains blocked pending further annotation and human adjudication. Its criteria and snapshot are pinned. Final queries and relevance judgments have not been sealed. No final results or model quality estimates are available.

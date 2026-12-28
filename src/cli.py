@@ -56,6 +56,11 @@ def main() -> None:
     )
     split.add_argument("--seed", type=int)
     benchmark = commands.add_parser("benchmark").add_subparsers(dest="task", required=True)
+    data.add_parser(
+        "bundle-plan", help="Print a train and validation input plan without exporting data"
+    )
+    validate = benchmark.add_parser("validate", help="Check existing replay-v1 files offline")
+    validate.add_argument("--benchmark", choices=["replay-v1"], default="replay-v1")
     build = benchmark.add_parser("build", help="Build the development replay only")
     build.add_argument(
         "--fetch-review-threads",
@@ -86,6 +91,10 @@ def main() -> None:
         settings = load_config(args.config)
         if args.command == "doctor":
             result = doctor(settings)
+        elif args.command == "benchmark" and args.task == "validate":
+            from src.validation import validate_benchmark
+
+            result = validate_benchmark(settings)
         elif args.command == "benchmark":
             from src.benchmark import build_dev, collect_review_threads
 
@@ -110,6 +119,10 @@ def main() -> None:
                 "counts": split_info["counts"],
                 "excluded": split_info["excluded"],
             }
+        elif args.action == "bundle-plan":
+            from src.validation import bundle_plan
+
+            result = bundle_plan(settings)
         elif args.action == "fetch":
             if args.replay and args.max_pages is not None:
                 parser.error("Reserved windows have fixed page budgets")
