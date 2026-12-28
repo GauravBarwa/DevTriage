@@ -18,4 +18,4 @@ pytest -q
 
 With the [pinned snapshots](docs/setup.md#day-5--verify-the-local-package) in place, run `python -m src.cli benchmark validate --benchmark replay-v1` to check the splits and development pilot offline.
 
-[Data setup](docs/setup.md) · [Exploration notebook](notebooks/01_data_exploration.ipynb) · [Data card](reports/DATA_CARD.md)
+[Data setup](docs/setup.md) · [Week 1 notebooks](notebooks/week1/README.md) · [Data card](reports/DATA_CARD.md)

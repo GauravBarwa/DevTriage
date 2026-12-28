@@ -22,7 +22,7 @@ ruff check .
 
 The doctor prints hardware, versions and safety settings. The download command checks an existing snapshot first. For a cache-only check use `python -m src.cli data download --offline`. With a separate copy of the pinned CSV, use `--source path/to/file.csv`. No token is needed. Override the default TOML with `--config` before the subcommand or set `DEVTRIAGE_CONFIG` in a local .env.
 
-Open [Notebook 01](../notebooks/01_data_exploration.ipynb) in VS Code or run `jupyter lab`. Choose Python (DevTriage). Sections 5 and 6 require the snapshots and review files described below. It checks the manifest, displays the raw schema and shows three redacted pairs.
+Open the [Week 1 notebooks](../notebooks/week1/README.md) in VS Code or run `jupyter lab`. Choose Python (DevTriage). Each day runs in a fresh kernel with the required files on disk. [Day 1](../notebooks/week1/day1_source_audit.ipynb) checks the manifest, displays the raw schema and shows three redacted pairs.
 
 ## Source and limits
 
@@ -39,7 +39,7 @@ python -m src.cli data preprocess
 python -m src.cli data audit --sample 30
 ```
 
-The first command prints the verified package path and counts. The second checks local judgments under `data/audit/` or creates a pending template if absent. Each `source_row` is a zero-based index into the pinned raw file. The command preserves existing reviews. Notebook 01 sections 3 and 4 run the same functions and plot the results.
+The first command prints the verified package path and counts. The second checks local judgments under `data/audit/` or creates a pending template if absent. Each `source_row` is a zero-based index into the pinned raw file. The command preserves existing reviews. [Day 2](../notebooks/week1/day2_data_cleaning.ipynb) runs the same functions and plots the results.
 
 [Data card](../reports/DATA_CARD.md) · [Source charts](../reports/figures/day2-source.png)
 
@@ -47,7 +47,7 @@ The 9,930 retained edges are unsplit source labels. Only cleaned title and body 
 
 ## Day 3 · Public issue histories
 
-[Replay settings](../configs/repositories.toml) reserve beartype/beartype for development and dremin/RetroBar for final evaluation. Both are excluded from the supervised split. Notebook 01 section 5 reads the pinned local files. Verify either history without network access.
+[Replay settings](../configs/repositories.toml) reserve beartype/beartype for development and dremin/RetroBar for final evaluation. Both are excluded from the supervised split. [Day 3](../notebooks/week1/day3_github_history.ipynb) reads the pinned local files. Verify either history without network access.
 
 ```bash
 python -m src.cli data fetch --replay dev --offline
@@ -79,7 +79,7 @@ python -m src.cli data prepare --seed 42
 python -m src.cli benchmark build --config-id replay-v1
 ```
 
-The first command prints the split package path under `data/processed/<source>/splits/<id>/`. Each group has a separate JSONL file. Only text_a and text_b are model inputs. Leave test_pairs.jsonl closed during development. The second command prepares or verifies `data/benchmark/replay-v1/dev/`. Notebook 01 section 6 displays aggregate counts, training chronology and ambiguous development examples.
+The first command prints the split package path under `data/processed/<source>/splits/<id>/`. Each group has a separate JSONL file. Only text_a and text_b are model inputs. Leave test_pairs.jsonl closed during development. The second command prepares or verifies `data/benchmark/replay-v1/dev/`. [Day 4](../notebooks/week1/day4_splits_and_replay.ipynb) displays aggregate counts, training chronology and ambiguous development examples.
 
 On a fresh machine, the separate review files under `data/audit/replay-v1/comments/` are also needed. Restore the original local evidence for an exact replay. For new evidence only, `python -m src.cli benchmark build --config-id replay-v1 --fetch-review-threads` requests missing public threads. Recheck the provisional judgments if evidence has changed. Keep existing artifacts immutable and version any revised benchmark separately.
 
@@ -87,7 +87,7 @@ See [the review notes](../configs/replay-v1-dev.jsonl), [final sampling plan](..
 
 ## Day 5 · Verify the local package
 
-With the original snapshots, raw manifest and review files restored, run from the project root in the activated environment.
+[Day 5](../notebooks/week1/day5_validation.ipynb) runs the offline integrity checks. With the original snapshots, raw manifest and review files restored, run from the project root in the activated environment.
 
 ```bash
 python -m src.cli data prepare --seed 42
