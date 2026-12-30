@@ -27,7 +27,7 @@ max_body_chars = 24000
 
 [embedding]
 base_model = "sentence-transformers/all-MiniLM-L6-v2"
-revision = "" # resolve actual commit
+revision = "" # resolved from configs/minilm.json for M2
 max_tokens = 256
 batch_size = 32
 normalize = true

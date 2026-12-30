@@ -49,12 +49,13 @@ def main() -> None:
     parser.add_argument("--config", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="Check the local environment")
+    commands.add_parser("fetch-minilm", help="Cache and verify the pinned public CPU encoder")
     evaluation = commands.add_parser(
-        "eval", help="Evaluate lexical retrieval on the offline development pilot"
+        "eval", help="Evaluate retrieval on the offline development pilot"
     )
     evaluation.add_argument("--benchmark", choices=["replay-v1"], required=True)
     evaluation.add_argument("--split", choices=["dev"], required=True)
-    evaluation.add_argument("--variants", choices=["M0", "M1", "M0,M1"], required=True)
+    evaluation.add_argument("--variants", choices=["M0", "M1", "M2", "M0,M1"], required=True)
     data = commands.add_parser("data").add_subparsers(dest="action", required=True)
     data.add_parser("preprocess", help="Clean and group the verified offline snapshot")
     split = data.add_parser(
@@ -97,6 +98,13 @@ def main() -> None:
         settings = load_config(args.config)
         if args.command == "doctor":
             result = doctor(settings)
+        elif args.command == "fetch-minilm":
+            from src.embeddings import EmbeddingConfig, model_snapshot
+
+            _, result = model_snapshot(
+                EmbeddingConfig.model_validate(settings.embedding),
+                download=not settings.project.offline,
+            )
         elif args.command == "eval":
             from src.evaluation import evaluate_variant
 

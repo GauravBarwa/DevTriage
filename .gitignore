@@ -14,3 +14,31 @@ reports/runs/
 *.pem
 *.key
 credentials*
+
+# Local project instructions, tooling and credentials
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+CLAUDE.md
+GEMINI.md
+.agents/
+.codex/
+.aws/
+.cursor/
+.idea/
+.vscode/
+.DS_Store
+*.p12
+*.pfx
+*.sqlite*
+*.db
+.coverage*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Only publish reviewed documentation and figures
+/reports/*
+!/reports/DATA_CARD.md
+!/reports/EVALUATION.md
+!/reports/MODEL_CARD.md
+!/reports/figures/

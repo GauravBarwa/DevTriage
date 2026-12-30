@@ -85,7 +85,7 @@ The local corpus and queries contain no judgment fields. Judgments store reasons
 
 ## Week 1 verification · 2026-12-28
 
-The [offline validation result](WEEK1_VALIDATION.json) confirms the saved partitions and the development pilot match their pinned inputs. Recreating the packages after source changes produced the same 12 data, allocation and report file hashes across the processed source, split and replay folders. Manifest IDs may change with code or acquisition metadata.
+The [offline validation check](../docs/setup.md#day-5--verify-the-local-package) confirms the saved partitions and the development pilot match their pinned inputs. Recreating the packages after source changes produced the same 12 data, allocation and report file hashes across the processed source, split and replay folders. Manifest IDs may change with code or acquisition metadata.
 
 A human reviewer assessed the summary of [beartype #205](https://github.com/beartype/beartype/issues/205#issuecomment-1383378214) and [#198](https://github.com/beartype/beartype/issues/198) as unknown because the evidence was insufficient. The provisional review agreed. The case stays excluded. This was one review of an ambiguous development case. It does not validate the other judgments or establish an agreement rate.
 

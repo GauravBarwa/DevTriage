@@ -18,13 +18,15 @@ from pydantic import model_validator
 from src.baselines import BM25Retriever, TfidfRetriever
 from src.benchmark import eligible_ids
 from src.config import Settings, fingerprint
+from src.embeddings import EmbeddingConfig, EmbeddingModel, corpus_vectors
 from src.io_utils import read_jsonl, sha256_file, write_jsonl_atomic
 from src.metrics import latency_ms, retrieval_metrics
+from src.retrieval import ExactIndex
 from src.schemas import IssueRef
 from src.validation import validate_benchmark
 
 COMMAND = "python -m src.cli eval --benchmark replay-v1 --split dev --variants "
-LABELS = {"M0": "TF-IDF", "M1": "BM25"}
+LABELS = {"M0": "TF-IDF", "M1": "BM25", "M2": "MiniLM"}
 
 
 class Document(IssueRef):
@@ -44,14 +46,21 @@ def replay_query(
     k: int = 20,
     *,
     retriever: TfidfRetriever | BM25Retriever | None = None,
+    dense: tuple[EmbeddingModel, ExactIndex] | None = None,
 ) -> dict:
     """Filter before fitting. The ranker receives no judgments or future text."""
     start = perf_counter()
     ids = eligible_ids(query, list(corpus.values()))
     fit_start = perf_counter()
-    engine = (retriever or TfidfRetriever()).fit({i: corpus[i].text for i in ids})
-    search_start = perf_counter()
-    matches = engine.search(query.text, k, ids)
+    if dense is not None:
+        encoder, index = dense
+        vector = encoder.encode([query.text])
+        search_start = perf_counter()
+        matches = index.search(vector, k, ids)
+    else:
+        engine = (retriever or TfidfRetriever()).fit({i: corpus[i].text for i in ids})
+        search_start = perf_counter()
+        matches = engine.search(query.text, k, ids)
     end = perf_counter()
     return {
         "query_id": query.issue_id,
@@ -62,7 +71,7 @@ def replay_query(
         ],
         "timing_ms": {
             "eligibility": 1000 * (fit_start - start),
-            "fit": 1000 * (search_start - fit_start),
+            ("embedding" if dense else "fit"): 1000 * (search_start - fit_start),
             "search": 1000 * (end - search_start),
             "total": 1000 * (end - start),
         },
@@ -127,7 +136,7 @@ def save_run(
         (stage / "summary.md").write_text(
             f"# {variant} · Development replay\n\n{r['positive_queries']} of {r['total_queries']} queries had a known target. "
             f"Hit@5 was {r['hit@5']:.3f}, Recall@5 was {r['recall@5']:.3f} and MRR@10 was {r['mrr@10']:.3f}. "
-            f"Median replay time was {metrics['total_ms']['p50']:.2f} ms across all queries, including eligibility, fitting and search.\n\n"
+            f"Median replay time was {metrics['total_ms']['p50']:.2f} ms across all queries, including eligibility, query processing and search.\n\n"
             "Single repository, provisional judgments and approximate historical text. No decisions or final evaluation.\n"
         )
         if reference is not None:
@@ -155,8 +164,13 @@ def evaluate_variant(
     reference: Path | None = None,
 ) -> Path:
     if variant not in LABELS or split != "dev" or (reference and variant != "M1"):
-        raise ValueError("Only development M0, M1 or M0,M1 is enabled")
-    if variant == "M1":
+        raise ValueError("Only development M0, M1, M2 or M0,M1 is enabled")
+    engine = None
+    dense = None
+    setup = {}
+    if variant == "M2":
+        config = EmbeddingConfig.model_validate(settings.embedding)
+    elif variant == "M1":
         engine = BM25Retriever(settings.retrieval["bm25_k1"], settings.retrieval["bm25_b"])
         model = {
             "model": "BM25Okapi",
@@ -179,9 +193,34 @@ def evaluate_variant(
     }
     queries = list(read_jsonl(base / "queries.jsonl"))
     ingest_ms = 1000 * (perf_counter() - timer)
+    if variant == "M2":
+        load_start = perf_counter()
+        encoder = EmbeddingModel(config)
+        build_start = perf_counter()
+        vectors, cache = corpus_vectors(
+            encoder,
+            {i: doc.text for i, doc in corpus.items()},
+            settings.project.artifact_dir / "indexes" / "minilm",
+            sha256_file(base / "corpus.jsonl"),
+        )
+        dense = (encoder, ExactIndex(sorted(corpus), vectors))
+        ready = perf_counter()
+        lengths = encoder.token_lengths([corpus[q["query_id"]].text for q in queries])
+        setup = {
+            "model_load_ms": 1000 * (build_start - load_start),
+            "index_ready_ms": 1000 * (ready - build_start),
+            "query_tokens": lengths,
+            "queries_truncated": sum(n > config.max_tokens for n in lengths),
+        }
+        model = {
+            **encoder.metadata,
+            "model_fingerprint": encoder.fingerprint,
+            "cache": cache,
+            "similarity": "exact cosine",
+        }
     predictions = []
     for q in queries:
-        result = replay_query(corpus[q["query_id"]], corpus, retriever=engine)
+        result = replay_query(corpus[q["query_id"]], corpus, retriever=engine, dense=dense)
         if result["eligible_count"] != q["eligible_count"]:
             raise ValueError("Candidate history differs from benchmark")
         predictions.append(result)
@@ -192,11 +231,12 @@ def evaluate_variant(
     rankings = {p["query_id"]: [c["issue_id"] for c in p["candidates"]] for p in predictions}
     times = [p["timing_ms"]["total"] for p in predictions]
     metrics = {
+        **setup,
         "retrieval": retrieval_metrics(rankings, targets),
         "total_ms": latency_ms(times),
         "stages_ms": {
             stage: latency_ms([p["timing_ms"][stage] for p in predictions])
-            for stage in ("eligibility", "fit", "search")
+            for stage in ("eligibility", "embedding" if dense else "fit", "search")
         },
         "first_query_ms": times[0],
         "remaining_ms": latency_ms(times[1:]),
@@ -224,9 +264,12 @@ def evaluate_variant(
         "git_head": revision(),
         "source_sha256": {p.name: sha256_file(p) for p in sorted(Path("src").glob("*.py"))},
         **model,
-        "ranking": "positive scores descending, issue ID ascending",
+        "ranking": ("cosine" if dense else "positive scores")
+        + " descending, issue ID ascending",
         "k": 20,
-        "fit": "strictly earlier same-repository history per query",
+        "fit": "frozen encoder, eligible rows only"
+        if dense
+        else "strictly earlier same-repository history per query",
         "device": "cpu",
         "platform": platform.platform(),
         "architecture": platform.machine(),

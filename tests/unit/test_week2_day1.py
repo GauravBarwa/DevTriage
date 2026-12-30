@@ -92,7 +92,7 @@ def test_dev_only():
     with pytest.raises(ValueError):
         evaluate_variant(cfg, split="final")
     with pytest.raises(ValueError):
-        evaluate_variant(cfg, "M2")
+        evaluate_variant(cfg, "M3")
 
 
 def test_no_overwrite(tmp_path):

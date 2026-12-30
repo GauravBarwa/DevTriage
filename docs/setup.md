@@ -5,7 +5,7 @@ From the project root on Ubuntu with Python 3.12 and uv, create the environment 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install --torch-backend cpu -r requirements.txt
 python -m ipykernel install --sys-prefix --name devtriage --display-name "Python (DevTriage)"
 uv pip check
 ```
@@ -27,8 +27,6 @@ Open the [Week 1 notebooks](../notebooks/week1/README.md) in VS Code or run `jup
 ## Source and limits
 
 [Primordic IssueDupesLite](https://huggingface.co/datasets/primordic/IssueDupesLite/tree/902b5805afa93e8cb018bd3c860c0f3eba55029e) lists CC BY-SA 4.0. The [configuration](../configs/default.toml) pins the revision and CSV checksum. The downloader preserves all 13 fields as strings in `data/raw/issuedupes/<revision>/pairs.jsonl` with a sibling `manifest.json`. The observed 10,000 rows span 1,000 repository names. Keep raw files local. Duplicate links need review and dates determine which issue came first. Closing comments must stay out of search inputs.
-
-See [progress](../reports/PROGRESS.md), [environment](../reports/environment.json), [decisions](../reports/DECISIONS.md) and [costs](../reports/COST_LEDGER.md).
 
 ## Day 2 · Clean and inspect the source
 
@@ -100,7 +98,7 @@ The first two commands prepare missing artifacts. The final two are read-only. V
 
 A fresh download can change timestamps and content. For exact reproduction preserve the original raw IssueDupesLite manifest, both GitHub snapshots, development review threads and benchmark files locally. A checksum failure means stop and investigate. Restore the pinned inputs or deliberately version a new experiment. Never edit the pins to force a pass.
 
-The [bundle plan](../reports/TRAIN_BUNDLE_PLAN.json) lists inputs for later training. Construct a separate sanitized export only after training data review. Allow only train and val_select with their own reduced manifest. Keep calibration, test, replay files, full split manifests, review notes, raw snapshots and credentials local. The plan command neither creates an archive nor contacts a cloud service.
+The output of `python -m src.cli data bundle-plan` lists inputs for later training. Construct a separate sanitized export only after training data review. Allow only train and val_select with their own reduced manifest. Keep calibration, test, replay files, full split manifests, review notes, raw snapshots and credentials local. The plan command neither creates an archive nor contacts a cloud service.
 
 ## Week 2 · Day 1 · TF-IDF
 
@@ -121,3 +119,17 @@ python -m src.cli eval --benchmark replay-v1 --split dev --variants M0,M1
 ```
 
 The printed folder contains BM25 results, `comparison.md` and `comparison.png`. Its manifest identifies the fresh TF-IDF reference run. For BM25 alone use `--variants M1`. The [Day 2 notebook](../notebooks/week2/day2_bm25.ipynb) runs both methods independently of the Day 1 notebook. Only the development pilot is enabled.
+
+## Week 2 · Day 3 · MiniLM
+
+Use the CPU installation command above and the verified Week 1 snapshots. On a new machine, populate the public Hugging Face cache once with `python -m src.cli fetch-minilm`. This command requests only the files in [the model lock](../configs/minilm.json) at the recorded revision without a token. With project offline mode enabled it only verifies local files. An existing complete cache needs no download.
+
+Run the development benchmark from the root, or open the [Day 3 notebook](../notebooks/week2/day3_minilm.ipynb) with the DevTriage kernel to compare all three methods.
+
+```bash
+python -m src.cli eval --benchmark replay-v1 --split dev --variants M2
+```
+
+Evaluation checks model files locally, then builds or verifies `artifacts/indexes/minilm/<key>/vectors.npy` and its manifest. A missing model or failed checksum stops the run. Restore a damaged snapshot from the pinned source before retrying. For a damaged matrix, move just the affected cache folder aside and rerun. The printed `reports/runs/` folder contains the rankings, metrics, chart, costs, summary and model identity. Only the setup command can fetch model files. No issue text is sent to a model service.
+
+Installation references include [PyTorch CPU setup](https://pytorch.org/get-started/locally/) and [Sentence Transformers](https://sbert.net/docs/installation.html).
